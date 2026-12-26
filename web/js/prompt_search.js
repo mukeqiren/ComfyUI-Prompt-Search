@@ -1,8 +1,9 @@
 /*
- * 提示词2.0 —— 给「输入提示词」(PrimitiveStringMultiline) 加查找 / 定位 / 上一个下一个 / 替换
+ * 提示词2.0 —— 给「输入提示词」(PrimitiveStringMultiline) 与「提示词」(CLIPTextEncode)
+ * 加查找 / 定位 / 上一个下一个 / 替换
  *
  * 设计约束（已核实 ComfyUI 前端实现）：
- *   1) 只作用于 node.type === "PrimitiveStringMultiline"，不碰其他节点、不改原有插件。
+ *   1) 只作用于 TARGET_TYPES 白名单节点，不碰其他节点、不改原有插件。
  *   2) 工具栏用 node.addDOMWidget(...{serialize:false}) 注入，前端 serialiseWidgetValues
  *      会跳过 serialize===false 的 widget，因此 widgets_values 位置不偏移、不进工作流 JSON。
  *   3) 核心多行文本控件是 type="customtext" 的 DOM widget，element 为 HTMLTextAreaElement，
@@ -13,7 +14,7 @@
  */
 import { app } from "../../../scripts/app.js";
 
-const TARGET_TYPE = "PrimitiveStringMultiline";
+const TARGET_TYPES = new Set(["PrimitiveStringMultiline", "CLIPTextEncode"]);
 const EXT_NAME = "Prompt2.SearchReplace";
 const WIDGET_NAME = "__p2_search_bar";
 const STYLE_ID = "prompt2-search-replace-style";
@@ -82,11 +83,16 @@ function injectStyles() {
 }
 
 function findTextWidget(node) {
+  let fallback = null;
   for (const w of node.widgets || []) {
-    const el = w && (w.element || w.inputEl);
-    if (el && el.tagName === "TEXTAREA") return { widget: w, ta: el };
+    if (!w || w.hidden) continue;
+    const el = w.element || w.inputEl;
+    if (!el || el.tagName !== "TEXTAREA") continue;
+    // CLIPTextEncode 的正文控件名为 text；优先命中它，避免误抓其他多行控件
+    if (w.name === "text") return { widget: w, ta: el };
+    if (!fallback) fallback = { widget: w, ta: el };
   }
-  return null;
+  return fallback;
 }
 
 function escapeRegExp(s) {
@@ -474,7 +480,7 @@ function build(node, found) {
 }
 
 function attach(node) {
-  if (!node || node.type !== TARGET_TYPE || node._p2Attached) return;
+  if (!node || !TARGET_TYPES.has(node.type) || node._p2Attached) return;
   let tries = 0;
   const tryAttach = () => {
     if (node._p2Attached || !node.graph) return;
@@ -492,7 +498,7 @@ function attach(node) {
 app.registerExtension({
   name: EXT_NAME,
   beforeRegisterNodeDef(nodeType, nodeData) {
-    if (nodeData?.name !== TARGET_TYPE) return;
+    if (!TARGET_TYPES.has(nodeData?.name)) return;
     const orig = nodeType.prototype.onNodeCreated;
     nodeType.prototype.onNodeCreated = function () {
       const r = orig?.apply(this, arguments);

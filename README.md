@@ -1,12 +1,13 @@
 # 提示词2.0
 
-ComfyUI 纯前端扩展：给「输入提示词」（`PrimitiveStringMultiline`）与「CLIP文本编码 / 提示词」（`CLIPTextEncode`）节点加查找、定位、上一个/下一个、单处替换与全部替换。
+ComfyUI 纯前端扩展：给「输入提示词」（`PrimitiveStringMultiline`）、「CLIP文本编码 / 提示词」（`CLIPTextEncode`）与 Comfyroll「文本」（`CR Text`，来自 `ComfyUI_Comfyroll_CustomNodes`）节点加查找、定位、上一个/下一个、单处替换与全部替换。
 
 ## 演示
 
 <img src="assets/demo.gif" width="880" alt="提示词查找替换演示">
 
 在提示词里搜「蓝色」，右上角显示命中的 2 / 3，用 ↑ ↓ 在命中项之间跳转，点「替换」改当前一处、点「全部替换」一次改完。下面这段是实际使用录屏（20 秒，[高清 mp4](assets/demo.mp4)）。
+
 ## 安装
 
 **方式一：git clone（推荐，方便更新）**
@@ -24,7 +25,7 @@ git clone https://github.com/mukeqiren/ComfyUI-Prompt-Search.git
 
 ## 使用
 
-打开带「输入提示词」（`PrimitiveStringMultiline`）或「CLIP文本编码 / 提示词」（`CLIPTextEncode`，带 `clip` 输入与 `条件` 输出）的工作流，节点里的提示词文本域上方会出现查找替换栏：
+打开带「输入提示词」（`PrimitiveStringMultiline`）、「CLIP文本编码 / 提示词」（`CLIPTextEncode`，带 `clip` 输入与 `条件` 输出）或 Comfyroll「文本」（`CR Text`，带 `text` 输入与 `text` / `show_help` 输出）的工作流，节点里的文本域上方会出现查找替换栏：
 
 ```
 [ 查找… ]  2/5  [▲ 上一个] [▼ 下一个] │ [替换为…] [替换] [全部替换] [▲]
@@ -49,7 +50,7 @@ git clone https://github.com/mukeqiren/ComfyUI-Prompt-Search.git
 
 ## 安全性
 
-- 只匹配 `PrimitiveStringMultiline` 与 `CLIPTextEncode`，不影响其他节点与原有插件。
+- 只匹配 `PrimitiveStringMultiline`、`CLIPTextEncode` 与 `CR Text`，不影响其他节点与原有插件。
 - 工具栏用 `serialize:false` 的 DOM widget 注入，不写入工作流 JSON，不改 `widgets_values`，不影响连线和出图。
 - 替换通过核心 textarea widget 的 `setValue` + `input`/`change` 事件写回，与 ComfyUI 状态和工作流保存同步。
 

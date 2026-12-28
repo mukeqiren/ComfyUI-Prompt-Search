@@ -1,6 +1,6 @@
 /*
- * 提示词2.0 —— 给「输入提示词」(PrimitiveStringMultiline) 与「提示词」(CLIPTextEncode)
- * 加查找 / 定位 / 上一个下一个 / 替换
+ * 提示词2.0 —— 给「输入提示词」(PrimitiveStringMultiline)、「提示词」(CLIPTextEncode)
+ * 与 Comfyroll「文本」(CR Text) 加查找 / 定位 / 上一个下一个 / 替换
  *
  * 设计约束（已核实 ComfyUI 前端实现）：
  *   1) 只作用于 TARGET_TYPES 白名单节点，不碰其他节点、不改原有插件。
@@ -14,7 +14,7 @@
  */
 import { app } from "../../../scripts/app.js";
 
-const TARGET_TYPES = new Set(["PrimitiveStringMultiline", "CLIPTextEncode"]);
+const TARGET_TYPES = new Set(["PrimitiveStringMultiline", "CLIPTextEncode", "CR Text"]);
 const EXT_NAME = "Prompt2.SearchReplace";
 const WIDGET_NAME = "__p2_search_bar";
 const STYLE_ID = "prompt2-search-replace-style";
